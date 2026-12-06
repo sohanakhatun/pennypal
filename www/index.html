@@ -74,14 +74,14 @@ const two=(el,f)=>{if(el.dataset.c)f();else{el.dataset.c=1;el.textContent='Tap a
 let an=1,ci='tag';
 function bar(sp,b){if(!b)return'';const r=sp/b,c=r>1?'#b85c4a':r>.8?'#c2a68c':'#5d866c';return`<div class=bar><i data-w="${Math.min(100,r*100)}" style="background:${c}"></i></div>`}
 function ctx(){const p=P(off),n=new Date(),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate()),tot=Math.round((p.e-p.s)/864e5),isNow=off==0,el=isNow?Math.round((t0-p.s)/864e5)+1:off<0?tot:0;return{p,tot,isNow,el,dl:isNow?Math.max(1,tot-el+1):0,td:iso(t0)}}
-function msg(i,e,c,sv){const sp=Math.max(0,i-sv),l=i-sv-e;if(!i)return['wallet','Add your salary to start this cycle.'];
-if(off<0){const s=i-e;return s>=sv?['trophy',`Goal met. You saved ${inr(s)}${sv?` (goal ${inr(sv)})`:''}.`]:['warn',`You saved ${inr(Math.max(0,s))}, ${inr(sv-Math.max(0,s))} short of your ${inr(sv)} goal.`]}
+function msg(i,e,c,sv,dl){const sp=Math.max(0,i-sv),l=i-sv-e;if(!i)return['wallet','Add your salary to start this cycle.'];
+if(off<0){const x=i-e;return x>=sv?['trophy',`Goal met. You saved ${inr(x)}${sv?` (goal ${inr(sv)})`:''}.`]:['warn',`You saved ${inr(Math.max(0,x))}, which is ${inr(sv-Math.max(0,x))} short of your ${inr(sv)} goal.`]}
 if(off>0)return['cal','Future cycle. Plan ahead.'];
-if(l<0)return['warn',`Savings at risk: you're ${inr(-l)} over your ${inr(sp)} spendable amount.`];
-const d=c.dl,pd=l/d;if(c.el==1)return['sun',`Fresh cycle. Spend up to ${inr(sp)} and still save ${inr(sv)}.`];
-if(d<=3)return['flag',`Final stretch. Stay under ${inr(pd)}/day and your ${inr(sv)} goal is safe.`];
+if(l<0)return['warn',`You're ${inr(-l)} past your spending limit, which is eating into your savings.`];
+if(c.el==1)return['sun',`Fresh cycle. Spend up to ${inr(sp)}${sv?` and still save ${inr(sv)}`:''}.`];
+if(c.dl<=3)return['flag',`Final stretch. Stay within ${inr(dl)} a day${sv?` and you'll hit your ${inr(sv)} goal`:''}.`];
 const ps=i-e/c.el*c.tot;
-return ps>=sv?['leaf',`On pace to save about ${inr(ps)}${sv?`, above your ${inr(sv)} goal`:''}.`]:['warn',`At this pace you'll save only ${inr(Math.max(0,ps))}, ${inr(sv-Math.max(0,ps))} short of ${inr(sv)}. Keep under ${inr(pd)}/day to hit it.`]}
+return ps>=sv?['leaf',`You're on track${sv?` to save ${inr(sv)}`:''}. Keep today under ${inr(dl)}.`]:['warn',`Spending is running a bit high. Keep to ${inr(dl)} a day${sv?` to still save ${inr(sv)}`:' to stay within your income'}.`]}
 function txRow(t){const c=cat(t.cat),s=c.subs.find(x=>x.id==t.sub);return`<div class="it row" onclick="event.stopPropagation();openTx('${t.id}')"><div class=row style="justify-content:flex-start;gap:12px"><div class=ico>${ic(t.type=='inc'?'wallet':c.e)}</div><div>${t.type=='inc'?esc(t.note||'Income'):esc(c.name)+(s?' › '+esc(s.name):'')}<div class=mu>${t.d}${t.type=='exp'&&t.note?' · '+esc(t.note):''}</div></div></div><b class="${t.type=='inc'?'pos':'neg'}">${t.type=='inc'?'+':'-'}${inr(t.amt)}</b></div>`}
 function post(){document.querySelectorAll('[data-w]').forEach(e=>requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.width=e.dataset.w+'%')));document.querySelectorAll('[data-h]').forEach(e=>requestAnimationFrame(()=>requestAnimationFrame(()=>e.style.height=e.dataset.h+'%')));
 document.querySelectorAll('[data-n]').forEach(e=>{const n=+e.dataset.n,t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/700);e.textContent=inr(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0)})}
@@ -89,8 +89,8 @@ function openSv(){sheet(`<h3>Savings goal</h3><p class=mu>Amount to save from ea
 function pk(k){ci=k;document.querySelectorAll('.pick button').forEach(b=>b.classList.toggle('on',b.dataset.k==k))}
 function render(a){$('#app').className=a?'go':'';const c=ctx(),T=txs(off),sv=S.sv||0,inc=sum(T.filter(t=>t.type=='inc')),exp=sum(T.filter(t=>t.type=='exp')),sp=Math.max(0,inc-sv),left=inc-sv-exp;let h='';
 if(tab=='home'||tab=='days'||tab=='chart')h+=`<div class=hd><button onclick="off--;render(1)">${ic('l')}</button><b>${lbl(off)}${off?'':' · now'}</b><button onclick="off++;render(1)">${ic('r')}</button></div>`;
-if(tab=='home'){const m=msg(inc,exp,c,sv);let lim='';
-if(c.isNow&&inc){const ts=sum(T.filter(t=>t.type=='exp'&&t.d==c.td)),tl=Math.max(0,(left+ts)/c.dl),pd=Math.max(0,left/c.dl),pc=tl?Math.min(100,ts/tl*100):100,ps=inc-exp/c.el*c.tot;lim=`<div class=lim><div class=row><span>≈ <b>${inr(pd)}</b> per day</span><span>${c.dl} day${c.dl>1?'s':''} left</span></div><div class=bar2><i data-w="${pc}"></i></div><small>Today ${inr(ts)} of ${inr(tl)}${ts>tl?' · over limit':''}</small><br><small>Projected savings ≈ ${inr(Math.max(0,ps))} · goal ${inr(sv)}</small></div>`}
+if(tab=='home'){const ts=sum(T.filter(t=>t.type=='exp'&&t.d==c.td)),tl=c.isNow?Math.max(0,(left+ts)/c.dl):0,m=msg(inc,exp,c,sv,tl);let lim='';
+if(c.isNow&&inc){const pc=tl?Math.min(100,ts/tl*100):100,ps=Math.max(0,inc-exp/c.el*c.tot);lim=`<div class=lim><div class=row><span>Today's limit <b>${inr(tl)}</b></span><span>${c.dl} day${c.dl>1?'s':''} left</span></div><div class=bar2><i data-w="${pc}"></i></div><small>${ts>tl?'Over today\'s limit by '+inr(ts-tl):inr(tl-ts)+' left to spend today'}</small>${sv?`<br><small>Estimated savings by payday: ${inr(ps)} (goal ${inr(sv)})</small>`:''}</div>`}
 h+=`<div class=hero><div class=blob></div><small>Left to spend</small><h1 data-n="${left}">${inr(left)}</h1><div class=chips><span>${ic('up',14)} ${inr(inc)}</span><span>${ic('down',14)} ${inr(exp)}</span><span onclick="openSv()">${ic('target',14)} ${inr(sv)}</span></div>${lim}<div class=msg><span class=me>${ic(m[0],24)}</span><p>${m[1]}</p></div></div>`;
 if(off==0&&!S.ex[iso(P(-1).s)]&&txs(-1).length)h+=`<div class="card row" onclick="off=-1;exportCsv()"><span>${ic('box',18)} Last cycle (${lbl(-1)}) is ready to export</span><b style="color:var(--pr)">Export</b></div>`;
 const sb=S.cats.reduce((x,k)=>x+(k.b||0),0);
@@ -101,8 +101,8 @@ h+='</div><div class=card><h4>Entries</h4>';if(!T.length)h+='<p class=mu>Nothing
 T.forEach(t=>h+=txRow(t));h+=`</div><button class=fab onclick="openTx()">${ic('plus',28)}</button>`}
 if(tab=='days'){const al=sp/c.tot,ds=[];let mx=al;
 if(off<=0)for(let i=0;i<c.tot;i++){const d=new Date(c.p.s.getFullYear(),c.p.s.getMonth(),c.p.s.getDate()+i),k=iso(d);if(off==0&&k>c.td)continue;const L=T.filter(t=>t.d==k),x=sum(L.filter(t=>t.type=='exp')),y=sum(L.filter(t=>t.type=='inc'));ds.push({k,d,L,x,y});mx=Math.max(mx,x)}
-const pd=c.isNow&&left>0?left/c.dl:0;
-h+=`<div class=card><h4>Daily spending</h4><div class=mu>Allowance ${inr(al)}/day${pd?` · suggested now ≈ ${inr(pd)}/day`:''}</div><div class=spark>${ds.map(x=>`<i class="${al&&x.x>al?'o':''}" data-h="${mx?x.x/mx*100:0}"></i>`).join('')}</div></div>`;
+const pd=c.isNow?Math.max(0,(left+sum(T.filter(t=>t.type=='exp'&&t.d==c.td)))/c.dl):0;
+h+=`<div class=card><h4>Daily spending</h4><div class=mu>Allowance ${inr(al)}/day${pd?` · today's limit ${inr(pd)}`:''}</div><div class=spark>${ds.map(x=>`<i class="${al&&x.x>al?'o':''}" data-h="${mx?x.x/mx*100:0}"></i>`).join('')}</div></div>`;
 if(!ds.length)h+='<div class=card><p class=mu>No days to show for this cycle yet.</p></div>';
 ds.slice().reverse().forEach(x=>{h+=`<div class="card day" onclick="this.classList.toggle('op')"><div class=row><div><b>${x.d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})}${x.k==c.td?' · today':''}</b><div class=mu>${x.L.length} entr${x.L.length==1?'y':'ies'}</div></div><div style="text-align:right"><b class="${al&&x.x>al?'neg':''}">${inr(x.x)}</b>${x.y?`<div class=pos>+${inr(x.y)}</div>`:''}</div></div>${al?bar(x.x,al):''}<div class=dd>${x.L.map(txRow).join('')}<button class=ln onclick="event.stopPropagation();openTx(null,'${x.k}')">+ Add to this day</button></div></div>`})}
 if(tab=='chart'){h+=`<div class=seg style="margin:8px 0"><button class="${pie=='cat'?'on':''}" onclick="pie='cat';render(1)">By category</button><button class="${pie=='sub'?'on':''}" onclick="pie='sub';render(1)">By subcategory</button></div><div class="card" style="text-align:center"><canvas id=pc style="width:280px;height:280px"></canvas><div id=lg style="text-align:left;margin-top:10px"></div></div>`}
@@ -144,5 +144,6 @@ const i=sum(T.filter(t=>t.type=='inc')),e=sum(T.filter(t=>t.type=='exp'));r.push
 const csv=r.map(x=>x.map(q).join(',')).join('\n'),name='pennypal_'+iso(p.s)+'_to_'+iso(new Date(p.e-864e5))+'.csv';S.ex[iso(p.s)]=1;save();
 const N=NP();if(N&&N.Filesystem&&N.Share){try{const f=await N.Filesystem.writeFile({path:name,data:csv,directory:'CACHE',encoding:'utf8'});await N.Share.share({title:name,url:f.uri});}catch(e){toast('Export cancelled')}}
 else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;a.click();toast('Exported')}render()}
+function tick(){const n=new Date();setTimeout(()=>{render();tick()},new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n+1000)}tick();document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 render(1);
 </script></body></html>
